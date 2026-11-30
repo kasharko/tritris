@@ -32,3 +32,8 @@ endif()
 
 # Link SFML 3 libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE SFML::Graphics SFML::Window SFML::System)
+
+include(CTest)
+if (BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
