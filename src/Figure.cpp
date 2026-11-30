@@ -24,13 +24,9 @@ Figure1::Figure1(int a, int b, int c): Figure(a, b, c)
     pivot = sf::Vector3i(a, b, c);
     // (1,0,1), (1,0,0), (2,0,0)
     // TODO: why is it rotated?
-    Triangle* tri = nullptr;
-    tri = new Triangle(a + 1, b, c + 1);
-    triangles.push_back(*tri);
-    tri = new Triangle(a + 1, b, c);
-    triangles.push_back(*tri);
-    tri = new Triangle(a + 2, b, c);
-    triangles.push_back(*tri);
+    triangles.emplace_back(a + 1, b, c + 1);
+    triangles.emplace_back(a + 1, b, c);
+    triangles.emplace_back(a + 2, b, c);
 }
 
 Figure1::Figure1(sf::Vector3i pivot): Figure1(pivot.x, pivot.y, pivot.z)

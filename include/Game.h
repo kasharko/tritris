@@ -49,8 +49,7 @@ class Game {
 private:
   // Variables
   // Window
-  sf::RenderWindow *window;
-  sf::VideoMode videoMode;
+  sf::RenderWindow window;
 
   // Mouse positions
 
@@ -59,25 +58,21 @@ private:
   // Text
 
   // Game logic
-  bool endGame;
+  bool endGame = false;
 
   // Game objects
   std::vector<sf::VertexArray> triVertexes;
   Triangle *triangle = nullptr;
   sf::RectangleShape *line = nullptr;
-  ParallelogramGrid *grid = nullptr;
+  ParallelogramGrid grid;
 
   // std::vector<sf::RectangleShape> enemies;
   // sf::RectangleShape enemy;
 
-  // Private functions
-  void initVariables();
-  void initWindow();
-
 public:
   // Constructors / Destructors
   Game();
-  virtual ~Game();
+  virtual ~Game() = default;
 
   // Accessors
   const bool running() const;
