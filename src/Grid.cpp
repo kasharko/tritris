@@ -1,5 +1,5 @@
 #include "Grid.h"
-
+#include <stdexcept>
 
 bool Grid::inGrid(Triangle triangle)
 {
