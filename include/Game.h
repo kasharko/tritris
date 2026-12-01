@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <ctime>
 #include <iostream>
 #include <sstream>
@@ -16,13 +17,11 @@
 #include "Triangle.h"
 
 inline sf::RectangleShape
-makeLineFromVector3i(sf::Vector3i vertex1, sf::Vector3i vertex2, int scale) {
-  float vertex1x = toCartesian(vertex1).x * scale;
-  float vertex1y = toCartesian(vertex1).y * scale;
-  float vertex2x = toCartesian(vertex2).x * scale;
-  float vertex2y = toCartesian(vertex2).y * scale;
-  sf::Vector2f startPoint(vertex1x, vertex1y);
-  sf::Vector2f endPoint(vertex2x, vertex2y);
+makeLineFromLatticeCoords(LatticeCoord vertex1, LatticeCoord vertex2, int scale) {
+  const Point2 start = toCartesian(vertex1);
+  const Point2 end = toCartesian(vertex2);
+  const sf::Vector2f startPoint(start.x * scale, start.y * scale);
+  const sf::Vector2f endPoint(end.x * scale, end.y * scale);
   float lineLength = std::sqrt(std::pow(endPoint.x - startPoint.x, 2) +
                                std::pow(endPoint.y - startPoint.y, 2));
   float angle =
@@ -36,12 +35,12 @@ makeLineFromVector3i(sf::Vector3i vertex1, sf::Vector3i vertex2, int scale) {
 
 inline void draw_triangle(Triangle triangle, sf::RenderWindow *window,
                           int scale = 50) {
-  sf::Vector3i left_vertex = triangle.getLeftVertex();
-  sf::Vector3i right_vertex = triangle.getRightVertex();
-  sf::Vector3i vert_vertex = triangle.getVerticalVertex();
-  window->draw(makeLineFromVector3i(left_vertex, right_vertex, scale));
-  window->draw(makeLineFromVector3i(right_vertex, vert_vertex, scale));
-  window->draw(makeLineFromVector3i(vert_vertex, left_vertex, scale));
+  LatticeCoord left_vertex = triangle.getLeftVertex();
+  LatticeCoord right_vertex = triangle.getRightVertex();
+  LatticeCoord vert_vertex = triangle.getVerticalVertex();
+  window->draw(makeLineFromLatticeCoords(left_vertex, right_vertex, scale));
+  window->draw(makeLineFromLatticeCoords(right_vertex, vert_vertex, scale));
+  window->draw(makeLineFromLatticeCoords(vert_vertex, left_vertex, scale));
   // TODO: line is shifted? triangles look different between up and down
 }
 

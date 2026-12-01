@@ -1,9 +1,6 @@
 #pragma once
 
 #include <vector>
-#include <cmath>
-#include <SFML/System/Vector2.hpp>
-#include <SFML/System/Vector3.hpp>
 
 #include "Triangle.h"
 
@@ -11,10 +8,10 @@ class Figure
 {
 protected:
     std::vector<Triangle> triangles;
-    sf::Vector3i pivot;
+    LatticeCoord pivot;
 
 public:
-    Figure(sf::Vector3i pivot);
+    Figure(LatticeCoord pivot);
     Figure(int a = 0, int b = 0, int c = 0);
     virtual ~Figure() {};
 
@@ -33,5 +30,5 @@ class Figure1 : public Figure
      */
 public:
     Figure1(int a, int b, int c);
-    Figure1(sf::Vector3i pivot);
+    Figure1(LatticeCoord pivot);
 };

@@ -1,21 +1,7 @@
 #pragma once
 
-#include <SFML/System/Vector2.hpp>
-#include <SFML/System/Vector3.hpp>
-#include <cmath>
+#include "Geometry.h"
 
-// TODO: move to common geometry
-inline sf::Vector2f toCartesian(sf::Vector3i vector3) {
-  int a = vector3.x;
-  int b = vector3.y;
-  int c = vector3.z;
-  float x = 0.5 * a - 0.5 * c;
-  float y = -std::sqrt(3) / 6 * a + std::sqrt(3) / 3 * b - std::sqrt(3) / 6 * c;
-  sf::Vector2f center = {x, y};
-  return center;
-}
-
-// TODO: remove SFML everywhere and use it only on a frontend?
 /**
  * @brief Represents 2D equilateral triangle with cubic coordinates (a, b, c).
  */
@@ -46,23 +32,23 @@ public:
   bool isUp() const { return a + b + c == 2; }
 
   /**
-   * @brief Builds sf::Vector3i out of the coordinates.
+   * @brief Builds LatticeCoord out of the coordinates.
    */
-  sf::Vector3i vector3() const { return sf::Vector3i(a, b, c); }
+  LatticeCoord latticeCoord() const { return {a, b, c}; }
 
   /**
    * @brief Returns cartesian coordinates of the triangle center.
    */
-  sf::Vector2f getCenter() const;
+  Point2 getCenter() const;
 
-  sf::Vector3i getLeftVertex() const;
+  LatticeCoord getLeftVertex() const;
 
-  sf::Vector3i getRightVertex() const;
+  LatticeCoord getRightVertex() const;
 
   /**
    * @brief Top vertex if isUp(), otherwise bottom vertex.
    */
-  sf::Vector3i getVerticalVertex() const;
+  LatticeCoord getVerticalVertex() const;
 
   /**
    * @brief Changes coordinates to the new values.
@@ -73,11 +59,7 @@ public:
     this->c = c;
   };
 
-  void moveTo(sf::Vector3i v) {
-    this->a = v.x;
-    this->b = v.y;
-    this->c = v.z;
-  };
+  void moveTo(LatticeCoord coord) { moveTo(coord.a, coord.b, coord.c); }
 
   /**
    * @brief Shifts coordinates by the argument values.
@@ -86,7 +68,7 @@ public:
     moveTo(this->a + a, this->b + b, this->c + c);
   };
 
-  void moveBy(sf::Vector3i v) { moveTo(vector3() + v); };
+  void moveBy(LatticeCoord v) { moveTo(latticeCoord() + v); };
 
   /**
    * @brief Rotates triangle around (0, 0, 0) vertex by n*60 grad.
@@ -104,5 +86,5 @@ public:
    * @throws std::invalid_argument if pivot is a triangle and nTimes60Deg is
    * odd.
    */
-  void rotateAround(sf::Vector3i pivot, int nTimes60Deg);
+  void rotateAround(LatticeCoord pivot, int nTimes60Deg);
 };

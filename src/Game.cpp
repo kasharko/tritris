@@ -16,19 +16,18 @@ Game::Game()
     // triVertex.setPrimitiveType(sf::Triangles);
     // triVertex.resize(3);
     int scale = 50;
-    std::cout << toCartesian(scale * triangle.getVerticalVertex()).x << ", "
-              << toCartesian(scale * triangle.getVerticalVertex()).y
-              << std::endl;
-    std::cout << toCartesian(scale * triangle.getLeftVertex()).x << ", "
-              << toCartesian(scale * triangle.getLeftVertex()).y << std::endl;
-    std::cout << toCartesian(scale * triangle.getRightVertex()).x << ", "
-              << toCartesian(scale * triangle.getRightVertex()).y << std::endl;
+    const Point2 vertical = toCartesian(scale * triangle.getVerticalVertex());
+    const Point2 left = toCartesian(scale * triangle.getLeftVertex());
+    const Point2 right = toCartesian(scale * triangle.getRightVertex());
+    std::cout << vertical.x << ", " << vertical.y << std::endl;
+    std::cout << left.x << ", " << left.y << std::endl;
+    std::cout << right.x << ", " << right.y << std::endl;
 
-    triVertex[0].position = toCartesian(scale * triangle.getVerticalVertex());
+    triVertex[0].position = {vertical.x, vertical.y};
     triVertex[0].color = sf::Color::Red;
-    triVertex[1].position = toCartesian(scale * triangle.getLeftVertex());
+    triVertex[1].position = {left.x, left.y};
     triVertex[1].color = sf::Color::Red;
-    triVertex[2].position = toCartesian(scale * triangle.getRightVertex());
+    triVertex[2].position = {right.x, right.y};
     triVertex[2].color = sf::Color::Red;
     triVertexes.push_back(triVertex);
   }

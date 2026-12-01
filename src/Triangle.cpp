@@ -10,39 +10,33 @@ Triangle::Triangle(int a, int b, int c, bool filled)
 
 Triangle::~Triangle() = default;
 
-sf::Vector2f Triangle::getCenter() const {
-  float x = 0.5 * a - 0.5 * c;
-  float y =
-      -std::sqrt(3.) / 6 * a + std::sqrt(3.) / 3 * b - std::sqrt(3.) / 6 * c;
-  sf::Vector2f center = {x, y};
-  return center;
-}
+Point2 Triangle::getCenter() const { return toCartesian(latticeCoord()); }
 
-sf::Vector3i Triangle::getLeftVertex() const {
-  sf::Vector3i shift;
+LatticeCoord Triangle::getLeftVertex() const {
+  LatticeCoord shift;
   if (this->isUp())
     shift = {-1, -1, 0};
   else
     shift = {-1, 0, 0};
-  return this->vector3() + shift;
+  return this->latticeCoord() + shift;
 }
 
-sf::Vector3i Triangle::getRightVertex() const {
-  sf::Vector3i shift;
+LatticeCoord Triangle::getRightVertex() const {
+  LatticeCoord shift;
   if (this->isUp())
     shift = {0, -1, -1};
   else
     shift = {0, 0, -1};
-  return this->vector3() + shift;
+  return this->latticeCoord() + shift;
 }
 
-sf::Vector3i Triangle::getVerticalVertex() const {
-  sf::Vector3i shift;
+LatticeCoord Triangle::getVerticalVertex() const {
+  LatticeCoord shift;
   if (this->isUp())
     shift = {-1, 0, -1};
   else
     shift = {0, -1, 0};
-  return this->vector3() + shift;
+  return this->latticeCoord() + shift;
 }
 
 void Triangle::rotateAroundZero(int nTimes60Deg) {
@@ -68,8 +62,8 @@ void Triangle::rotateAroundZero(int nTimes60Deg) {
   }
 }
 
-void Triangle::rotateAround(sf::Vector3i pivot, int nTimes60Deg) {
-  int sum = pivot.x + pivot.y + pivot.z;
+void Triangle::rotateAround(LatticeCoord pivot, int nTimes60Deg) {
+  int sum = pivot.a + pivot.b + pivot.c;
   if (sum < 0 || sum > 2)
     throw std::invalid_argument(
         "Invalid pivot coordinates: a + b + c must equal 0, 1 or 2.");

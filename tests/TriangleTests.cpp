@@ -32,7 +32,7 @@ void expectInvalidArgument(Action action, std::string_view message,
   expect(false, message, location);
 }
 
-bool near(sf::Vector2f actual, sf::Vector2f expected) {
+bool near(Point2 actual, Point2 expected) {
   constexpr float tolerance = 1e-6f;
   return std::abs(actual.x - expected.x) <= tolerance &&
          std::abs(actual.y - expected.y) <= tolerance;
@@ -41,8 +41,8 @@ bool near(sf::Vector2f actual, sf::Vector2f expected) {
 void constructionAndAccessors() {
   const Triangle down(2, -1, 0);
   const Triangle up(-2, 1, 3, true);
-  expect(down.vector3() == sf::Vector3i{2, -1, 0}, "down coordinates");
-  expect(up.vector3() == sf::Vector3i{-2, 1, 3}, "up coordinates");
+  expect(down.latticeCoord() == LatticeCoord{2, -1, 0}, "down coordinates");
+  expect(up.latticeCoord() == LatticeCoord{-2, 1, 3}, "up coordinates");
   expect(!down.isFilled(), "a triangle is empty by default");
   expect(up.isFilled(), "explicitly filled triangle");
   expect(!down.isUp(), "sum one points down");
@@ -99,28 +99,28 @@ void centers() {
 
 void vertices() {
   const Triangle down(2, -1, 0);
-  expect(down.getLeftVertex() == sf::Vector3i{1, -1, 0}, "down left vertex");
-  expect(down.getRightVertex() == sf::Vector3i{2, -1, -1}, "down right vertex");
-  expect(down.getVerticalVertex() == sf::Vector3i{2, -2, 0}, "bottom vertex");
+  expect(down.getLeftVertex() == LatticeCoord{1, -1, 0}, "down left vertex");
+  expect(down.getRightVertex() == LatticeCoord{2, -1, -1}, "down right vertex");
+  expect(down.getVerticalVertex() == LatticeCoord{2, -2, 0}, "bottom vertex");
 
   const Triangle up(-2, 1, 3);
-  expect(up.getLeftVertex() == sf::Vector3i{-3, 0, 3}, "up left vertex");
-  expect(up.getRightVertex() == sf::Vector3i{-2, 0, 2}, "up right vertex");
-  expect(up.getVerticalVertex() == sf::Vector3i{-3, 1, 2}, "top vertex");
+  expect(up.getLeftVertex() == LatticeCoord{-3, 0, 3}, "up left vertex");
+  expect(up.getRightVertex() == LatticeCoord{-2, 0, 2}, "up right vertex");
+  expect(up.getVerticalVertex() == LatticeCoord{-3, 1, 2}, "top vertex");
 }
 
 void moveToCoordinates() {
   Triangle triangle(1, 0, 0, true);
   triangle.moveTo(-2, 1, 3);
-  expect(triangle.vector3() == sf::Vector3i{-2, 1, 3}, "replace coordinates");
+  expect(triangle.latticeCoord() == LatticeCoord{-2, 1, 3}, "replace coordinates");
   expect(triangle.isUp(), "moving to a sum of two changes orientation");
   expect(triangle.isFilled(), "moving preserves fill");
 }
 
 void moveToVector() {
   Triangle triangle(-2, 1, 3);
-  triangle.moveTo(sf::Vector3i{2, -1, 0});
-  expect(triangle.vector3() == sf::Vector3i{2, -1, 0}, "replace from vector");
+  triangle.moveTo(LatticeCoord{2, -1, 0});
+  expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0}, "replace from vector");
   expect(!triangle.isUp(), "moving to a sum of one changes orientation");
   expect(!triangle.isFilled(), "moving preserves empty state");
 }
@@ -128,29 +128,29 @@ void moveToVector() {
 void moveByCoordinates() {
   Triangle triangle(2, -1, 0, true);
   triangle.moveBy(-3, 1, 2);
-  expect(triangle.vector3() == sf::Vector3i{-1, 0, 2}, "add coordinate offsets");
+  expect(triangle.latticeCoord() == LatticeCoord{-1, 0, 2}, "add coordinate offsets");
   expect(triangle.isFilled() && !triangle.isUp(),
          "a zero-sum shift preserves fill and orientation");
 }
 
 void moveByVector() {
   Triangle triangle(-2, 1, 3);
-  triangle.moveBy(sf::Vector3i{3, -2, -1});
-  expect(triangle.vector3() == sf::Vector3i{1, -1, 2}, "add a vector offset");
-  triangle.moveBy(sf::Vector3i{0, 0, 0});
-  expect(triangle.vector3() == sf::Vector3i{1, -1, 2}, "zero shift is identity");
+  triangle.moveBy(LatticeCoord{3, -2, -1});
+  expect(triangle.latticeCoord() == LatticeCoord{1, -1, 2}, "add a vector offset");
+  triangle.moveBy(LatticeCoord{0, 0, 0});
+  expect(triangle.latticeCoord() == LatticeCoord{1, -1, 2}, "zero shift is identity");
   expect(!triangle.isFilled() && triangle.isUp(),
          "a zero-sum shift preserves empty state and orientation");
 }
 
 void originRotations() {
   // Positions around the origin in successive 60-degree steps.
-  const sf::Vector3i expected[] = {{2, -1, 0}, {2, 1, -1}, {0, 2, -1},
+  const LatticeCoord expected[] = {{2, -1, 0}, {2, 1, -1}, {0, 2, -1},
                                   {-1, 2, 1}, {-1, 0, 2}, {1, -1, 2}};
   for (int steps = 1; steps < 6; ++steps) {
     Triangle triangle(2, -1, 0, true);
     triangle.rotateAroundZero(steps);
-    expect(triangle.vector3() == expected[steps],
+    expect(triangle.latticeCoord() == expected[steps],
            "coordinates after " + std::to_string(steps) + " steps");
     expect(triangle.isUp() == (steps % 2 == 1), "orientation alternates");
     expect(triangle.isFilled(), "rotation preserves fill");
@@ -158,57 +158,57 @@ void originRotations() {
 
   Triangle triangle(2, -1, 0);
   triangle.rotateAroundZero(-1);
-  expect(triangle.vector3() == expected[5], "negative step reverses direction");
+  expect(triangle.latticeCoord() == expected[5], "negative step reverses direction");
   triangle.rotateAroundZero(13);
-  expect(triangle.vector3() == expected[0], "13 steps undo one negative step");
+  expect(triangle.latticeCoord() == expected[0], "13 steps undo one negative step");
 
   for (int step = 0; step < 6; ++step) {
     triangle.rotateAroundZero(1);
   }
-  expect(triangle.vector3() == expected[0], "six successive steps return home");
+  expect(triangle.latticeCoord() == expected[0], "six successive steps return home");
 }
 
 void originIdentityRotations() {
   for (const int steps : {0, 6, -12}) {
     Triangle triangle(2, -1, 0, true);
     triangle.rotateAroundZero(steps);
-    expect(triangle.vector3() == sf::Vector3i{2, -1, 0} && triangle.isFilled(),
+    expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0} && triangle.isFilled(),
            "identity rotation preserves coordinates and fill");
   }
 }
 
 void vertexPivotRotations() {
   Triangle triangle(2, -1, 0, true);
-  const sf::Vector3i pivot{1, 1, -2};
+  const LatticeCoord pivot{1, 1, -2};
   triangle.rotateAround(pivot, 1);
-  expect(triangle.vector3() == sf::Vector3i{4, 0, -2},
+  expect(triangle.latticeCoord() == LatticeCoord{4, 0, -2},
          "60 degrees around a translated vertex");
   expect(triangle.isUp() && triangle.isFilled(), "orientation flips, fill stays");
   triangle.rotateAround(pivot, -1);
-  expect(triangle.vector3() == sf::Vector3i{2, -1, 0}, "inverse vertex rotation");
+  expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0}, "inverse vertex rotation");
 }
 
 void trianglePivotRotations() {
-  const sf::Vector3i pivots[] = {{1, 0, 0}, {1, 1, 0}};
-  const sf::Vector3i expected[] = {{1, 1, -1}, {1, 2, -2}};
+  const LatticeCoord pivots[] = {{1, 0, 0}, {1, 1, 0}};
+  const LatticeCoord expected[] = {{1, 1, -1}, {1, 2, -2}};
   for (int i = 0; i < 2; ++i) {
     Triangle triangle(2, -1, 0, true);
     triangle.rotateAround(pivots[i], 2);
-    expect(triangle.vector3() == expected[i], "120 degrees around a triangle");
+    expect(triangle.latticeCoord() == expected[i], "120 degrees around a triangle");
     expect(!triangle.isUp() && triangle.isFilled(),
            "120 degrees preserves orientation and fill");
     triangle.rotateAround(pivots[i], -2);
-    expect(triangle.vector3() == sf::Vector3i{2, -1, 0}, "inverse rotation");
+    expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0}, "inverse rotation");
   }
 }
 
 void pivotIdentityRotations() {
-  for (const sf::Vector3i pivot :
-       {sf::Vector3i{1, 1, -2}, sf::Vector3i{1, 0, 0}, sf::Vector3i{1, 1, 0}}) {
+  for (const LatticeCoord pivot :
+       {LatticeCoord{1, 1, -2}, LatticeCoord{1, 0, 0}, LatticeCoord{1, 1, 0}}) {
     for (const int steps : {0, 6, -12}) {
       Triangle triangle(2, -1, 0, true);
       triangle.rotateAround(pivot, steps);
-      expect(triangle.vector3() == sf::Vector3i{2, -1, 0} && triangle.isFilled(),
+      expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0} && triangle.isFilled(),
              "identity rotation preserves state for every pivot type");
     }
   }
@@ -216,17 +216,17 @@ void pivotIdentityRotations() {
 
 void invalidPivotRotations() {
   Triangle triangle(2, -1, 0, true);
-  for (const sf::Vector3i pivot : {sf::Vector3i{-1, 0, 0}, sf::Vector3i{1, 1, 1}}) {
+  for (const LatticeCoord pivot : {LatticeCoord{-1, 0, 0}, LatticeCoord{1, 1, 1}}) {
     expectInvalidArgument([&] { triangle.rotateAround(pivot, 0); },
                           "invalid pivot rejected even for zero steps");
-    expect(triangle.vector3() == sf::Vector3i{2, -1, 0} && triangle.isFilled(),
+    expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0} && triangle.isFilled(),
            "invalid pivot leaves the triangle unchanged");
   }
-  for (const sf::Vector3i pivot : {sf::Vector3i{1, 0, 0}, sf::Vector3i{1, 1, 0}}) {
+  for (const LatticeCoord pivot : {LatticeCoord{1, 0, 0}, LatticeCoord{1, 1, 0}}) {
     for (const int steps : {1, -1}) {
       expectInvalidArgument([&] { triangle.rotateAround(pivot, steps); },
                             "triangle pivot only allows even steps");
-      expect(triangle.vector3() == sf::Vector3i{2, -1, 0} && triangle.isFilled(),
+      expect(triangle.latticeCoord() == LatticeCoord{2, -1, 0} && triangle.isFilled(),
              "invalid step count leaves the triangle unchanged");
     }
   }
